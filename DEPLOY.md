@@ -2,7 +2,7 @@
 
 > **零容器依赖的裸机原生部署**。Ubuntu 22.04+ / Debian 12+ 一行装齐系统包，3 个服务（mysqld + 自编译 `minioj-backend` + nginx）即可对外提供 80 端口入口。
 >
-> **✅ 已实测（2026-07-29 122.51.84.172）**：本指南按序执行通过 — MySQL 8.0.46 + 自编译 `minioj-backend` + nginx 1.24.0 三者常驻，5 题 / 16 用例 / admin·admin123 全通，6 端页面 + 14 API + AC / WA / CE / TLE / RE 5 态判定实测全对。
+> **✅ 已实测**：本指南已在 Ubuntu 环境完成 MySQL、后端与 nginx 部署验证；部署前请设置专属数据库密码和管理员凭据。
 
 ---
 
@@ -45,20 +45,20 @@ sudo systemctl enable --now mysql
 sudo mysql <<'SQL'
 CREATE DATABASE IF NOT EXISTS minioj
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS 'minioj'@'localhost' IDENTIFIED BY 'minioj_dev_pw';
+CREATE USER IF NOT EXISTS 'minioj'@'localhost' IDENTIFIED BY 'REPLACE_WITH_A_STRONG_PASSWORD';
 GRANT ALL PRIVILEGES ON minioj.* TO 'minioj'@'localhost';
 FLUSH PRIVILEGES;
 SQL
 ```
 
-> 密码按需替换（示例用 `minioj_dev_pw`），下文所有命令都按此密码演示。
+> 请将 `REPLACE_WITH_A_STRONG_PASSWORD` 替换为你自己的强密码，并在 `.env` 中设置相同值；不要复用示例字符串。
 
 ### 2.1 密码认证插件说明
 
 MySQL 8.0 默认用 `caching_sha2_password`，本后端客户端（`libmysqlclient`）支持。若遇到 `Access denied`：
 
 ```sql
-ALTER USER 'minioj'@'localhost' IDENTIFIED WITH mysql_native_password BY 'minioj_dev_pw';
+ALTER USER 'minioj'@'localhost' IDENTIFIED WITH mysql_native_password BY 'REPLACE_WITH_A_STRONG_PASSWORD';
 FLUSH PRIVILEGES;
 ```
 
@@ -78,7 +78,7 @@ cmake --build backend/build -j$(nproc)
 |---|---|
 | `minioj-backend` | HTTP 服务 + 判题（监听 `0.0.0.0:8080`） |
 | `minioj-seed` | 灌种子数据 + 创建 admin 账号 |
-| `minioj-reset-for-tests` | 自动化测试用：清库 + 复位 id=1 + admin/admin123 + 清 `webtest_*` 临时用户 |
+| `minioj-reset-for-tests` | 一次性测试用：清空数据库并设置固定测试管理员 |
 
 ---
 
@@ -92,7 +92,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=minioj
 DB_USER=minioj
-DB_PASSWORD=minioj_dev_pw
+DB_PASSWORD=REPLACE_WITH_A_STRONG_PASSWORD
 
 # ---- HTTP ----
 HTTP_HOST=127.0.0.1
@@ -127,12 +127,12 @@ CSRF_TRUSTED_ORIGINS="http://localhost http://127.0.0.1:8080"
 # 标准模式：admin 密码随机写入 stdout
 ./backend/build/minioj-seed
 
-# 自动化测试模式：admin 固定为 admin123
+# 仅测试数据库：固定测试管理员
 ./backend/build/minioj-reset-for-tests
 # 输出末尾：READY=true
 ```
 
-> `minioj-reset-for-tests` 等价于"清库 + 灌种子 + admin/admin123 + 清临时用户"，**重复跑可幂等复位**。CI / 接口自动化测试必用。
+> `minioj-reset-for-tests` 会清空数据库并创建固定测试管理员，只可用于一次性本地/CI 测试数据库。绝不要在生产或公网实例运行。
 >
 > 两个工具都从仓库根目录找 `backend/seed/problems.json`；如 CWD 不在仓库根，设 `MINIOJ_SEED_JSON=/abs/path/backend/seed/problems.json` 显式指定。
 
@@ -267,8 +267,6 @@ curl -s -o /dev/null -w "/problem.html?id=1 → HTTP %{http_code}\n" "http://127
 # 4. admin 登录
 curl -X POST http://127.0.0.1/api/auth/login \
     -H 'Content-Type: application/json' \
-    -d '{"username":"admin","password":"admin123"}' \
-    -c /tmp/admin.cookie
 # 期望：200 + Set-Cookie: minioj_sid=...
 
 # 5. 提交 AC 代码
@@ -278,7 +276,7 @@ curl -X POST http://127.0.0.1/api/submissions \
 # 期望：verdict=AC
 ```
 
-浏览器访问 `http://<server-ip>/` 应看到落地页；用 admin/admin123 登录后可进 `/admin/index.html` 看到题库管理。
+浏览器访问 `http://<your-domain-or-server>/` 应看到落地页。管理员使用 `minioj-seed` 初始化时生成并输出的随机密码登录；公网部署请先启用 HTTPS。
 
 ---
 
@@ -300,9 +298,9 @@ curl -X POST http://127.0.0.1/api/submissions \
 ## 9. 一键重置
 
 ```bash
-# 方式 A：reset_for_tests 二进制（CI / 接口测试推荐，幂等）
+# 仅用于一次性本地/CI 测试数据库：此命令会清空数据库并创建固定测试账号
 ./backend/build/minioj-reset-for-tests
-# 输出：5 problem(s), 16 testcase(s) / admin/admin123 可用
+# 输出会报告重置结果；不要在含真实用户或生产数据的数据库上执行
 
 # 方式 B：走 API（保留 user / session，只重置题库 + admin）
 curl -X POST http://127.0.0.1/api/admin/reset -b /tmp/admin.cookie
