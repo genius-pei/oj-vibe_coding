@@ -103,15 +103,21 @@ TEST_F(RunnerTest, TimesOutInfiniteLoop) {
 }
 
 TEST_F(RunnerTest, TriggersMemoryLimit) {
+    // The sandbox sets RLIMIT_AS to twice the memory limit and classifies by peak RSS.
+    // A single huge malloc therefore fails early (the program exits 99 with low RSS and
+    // is reported as a runtime error), so the program has to grow RSS in chunks: it
+    // touches each 1 MB block until the address-space limit stops the allocation.
     ASSERT_TRUE(compileInto("mem",
         "#include <cstdint>\n"
         "#include <cstdlib>\n"
         "int main(){\n"
-        "  const std::size_t N = 256ull * 1024 * 1024;\n"
-        "  auto* p = (volatile char*)std::malloc(N);\n"
-        "  if (!p) return 99;\n"
-        "  for (std::size_t i = 0; i < N; i += 4096) p[i] = (char)i;\n"
-        "  return (int)p[0];\n"
+        "  const std::size_t chunk = 1ull << 20;\n"
+        "  for (int i = 0; i < 256; ++i) {\n"
+        "    auto* p = (volatile char*)std::malloc(chunk);\n"
+        "    if (!p) return 0;\n"
+        "    for (std::size_t j = 0; j < chunk; j += 4096) p[j] = (char)j;\n"
+        "  }\n"
+        "  return 0;\n"
         "}\n"));
 
     RunRequest request;
