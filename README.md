@@ -1,5 +1,8 @@
 # MiniOJ
 
+[![CI](https://github.com/genius-pei/oj-vibe_coding/actions/workflows/ci.yml/badge.svg)](https://github.com/genius-pei/oj-vibe_coding/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > 面向**算法训练与教学**的轻量级在线判题系统，提供接近 LeetCode 的做题体验。
 > 支持 C/C++ 代码评测，并区分 AC、WA、TLE、CE、MLE、RE。
 >
@@ -10,10 +13,10 @@
 线上实例已部署，可直接体验：
 
 - 前台（落地页 → 题单 → 提交代码）：**http://122.51.84.172/**
-- 管理后台：**http://122.51.84.172/admin/**（演示账号 `admin` / `admin123`）
 - 健康检查：`http://122.51.84.172/healthz`
 
 > 演示实例为公网开放环境，仅供体验，请勿提交敏感内容，也不要使用真实密码注册。
+> 管理后台不对公网开放演示账号；需要查看后台请在自己的实例上用 `minioj-seed` 初始化。
 
 ## 项目简介
 
