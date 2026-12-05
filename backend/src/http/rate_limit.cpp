@@ -34,15 +34,38 @@ RateLimiter& limiter() {
 
 }
 
+namespace {
+
+std::string trim(const std::string& value) {
+    std::size_t begin = 0;
+    std::size_t end = value.size();
+    while (begin < end && (value[begin] == ' ' || value[begin] == '\t')) ++begin;
+    while (end > begin && (value[end - 1] == ' ' || value[end - 1] == '\t')) --end;
+    return value.substr(begin, end - begin);
+}
+
+}  // namespace
+
 std::string clientKey(const httplib::Request& req) {
+    // The rate limit bucket must be keyed by an address the client cannot choose.
+    // Both proxies in front of the backend (nginx, and the Cloudflare tunnel behind
+    // it) set X-Real-IP themselves, so prefer it. X-Forwarded-For is only a
+    // fallback, and then the *last* entry must be used: nginx appends the address it
+    // observed to whatever the client sent, so the first entry is client-controlled
+    // and using it would let a client pick a fresh bucket per request (bypass) and
+    // grow the bucket map without bound (memory exhaustion).
+    const std::string real_ip = trim(req.get_header_value("X-Real-IP"));
+    if (!real_ip.empty() && real_ip != "unknown") {
+        return real_ip;
+    }
+
     const std::string xff = req.get_header_value("X-Forwarded-For");
     if (!xff.empty()) {
-        const auto comma = xff.find(',');
-        auto first = xff.substr(0, comma == std::string::npos ? xff.size() : comma);
-        while (!first.empty() && (first.front() == ' ' || first.front() == '\t')) first.erase(0, 1);
-        while (!first.empty() && (first.back() == ' ' || first.back() == '\t')) first.pop_back();
-        if (!first.empty()) return first;
+        const auto comma = xff.rfind(',');
+        const std::string last = trim(comma == std::string::npos ? xff : xff.substr(comma + 1));
+        if (!last.empty()) return last;
     }
+
     return req.remote_addr;
 }
 
