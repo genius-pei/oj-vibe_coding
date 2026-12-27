@@ -41,7 +41,7 @@ MiniOJ 将静态 Web 前端、C++17 HTTP 后端、MySQL 题库与受资源限制
 - **代码评测**：编译并运行 C/C++ 提交，解释执行 Python 3 提交（先用 `py_compile` 做语法检查，语法错误判 CE），返回 AC / WA / TLE / CE / MLE / RE 结果。
 - **题库管理**：维护题目、测试数据、标签和用户数据。
 - **账户与权限**：Session Cookie 登录，管理员 API 按角色鉴权。
-- **评测资源限制**：限制 CPU 时间、内存和子进程数量，并使用 FIFO 队列调度任务。
+- **评测资源限制**：CPU 时间与输出大小用 `setrlimit` 限制；内存在 cgroup v2 的 `memory.max` 下强制、由 `memory.peak` 与 `memory.events` 的 `oom_kill` 判定 MLE（cgroup 不可用时退回 `RLIMIT_AS` + `ru_maxrss`）；评测进程在 exec 前安装 seccomp 过滤器，拒绝 `socket` 等网络系统调用（返回 EPERM）。使用 FIFO 队列调度任务。
 - **部署与运维**：提供 MySQL、systemd、nginx 部署说明及健康检查。
 
 ## 技术栈
