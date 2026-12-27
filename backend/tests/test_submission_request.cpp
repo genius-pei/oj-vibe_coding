@@ -28,9 +28,18 @@ TEST(ParseSubmissionInputTest, AcceptsCLang) {
     EXPECT_EQ(input.language, "c");
 }
 
+TEST(ParseSubmissionInputTest, AcceptsPythonLang) {
+    const auto input = parseSubmissionInput(R"({
+        "problem_id": 1,
+        "lang": "python",
+        "code": "a, b = map(int, input().split())\nprint(a + b)\n"
+    })");
+    EXPECT_EQ(input.language, "python");
+}
+
 TEST(ParseSubmissionInputTest, RejectsUnknownLanguage) {
     EXPECT_THROW(
-        parseSubmissionInput(R"({"problem_id":1,"lang":"python","code":"x"})"),
+        parseSubmissionInput(R"({"problem_id":1,"lang":"rust","code":"x"})"),
         std::invalid_argument);
 }
 

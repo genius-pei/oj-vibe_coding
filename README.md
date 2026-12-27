@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > 面向**算法训练与教学**的轻量级在线判题系统，提供接近 LeetCode 的做题体验。
-> 支持 C/C++ 代码评测，并区分 AC、WA、TLE、CE、MLE、RE。
+> 支持 C、C++17、Python 3 代码评测，并区分 AC、WA、TLE、CE、MLE、RE。
 >
 > [需求规格](./SPEC.md) · [API 文档](./API.md) · [部署指南](./DEPLOY.md) · [自动化测试](./web自动化测试文档.md)
 
@@ -38,7 +38,7 @@ MiniOJ 将静态 Web 前端、C++17 HTTP 后端、MySQL 题库与受资源限制
 
 ## 主要功能
 
-- **代码评测**：编译并运行 C/C++ 提交，返回 AC / WA / TLE / CE / MLE / RE 结果。
+- **代码评测**：编译并运行 C/C++ 提交，解释执行 Python 3 提交（先用 `py_compile` 做语法检查，语法错误判 CE），返回 AC / WA / TLE / CE / MLE / RE 结果。
 - **题库管理**：维护题目、测试数据、标签和用户数据。
 - **账户与权限**：Session Cookie 登录，管理员 API 按角色鉴权。
 - **评测资源限制**：限制 CPU 时间、内存和子进程数量，并使用 FIFO 队列调度任务。

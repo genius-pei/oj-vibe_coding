@@ -59,7 +59,11 @@ SubmissionResult runPipeline(const PipelineInput& input) {
     }
 
     CompileRequest compile_request;
+    compile_request.language = input.language;
     compile_request.source_code = input.source_code;
+    if (input.language == "python") {
+        compile_request.source_filename = "main.py";
+    }
     compile_request.working_directory = work_dir.string();
     compile_request.timeout = input.compile_timeout;
     const CompileResult compile_result = compileSource(compile_request);
@@ -81,7 +85,14 @@ SubmissionResult runPipeline(const PipelineInput& input) {
         case_result.index = static_cast<std::uint32_t>(result.per_case.size() + 1);
 
         RunRequest run_request;
-        run_request.binary_path = binary_path;
+        if (input.language == "python") {
+            // Interpreted: run the interpreter on the checked script instead of a
+            // compiled binary.
+            run_request.binary_path = "/usr/bin/python3";
+            run_request.argv.push_back((work_dir / "main.py").string());
+        } else {
+            run_request.binary_path = binary_path;
+        }
         run_request.stdin_content = testcase.input;
         run_request.time_limit = input.run_timeout;
         run_request.memory_limit_bytes = input.memory_limit_bytes;

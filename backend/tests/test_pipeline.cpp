@@ -51,6 +51,32 @@ TEST(PipelineTest, AcceptedAcrossAllCases) {
     }
 }
 
+TEST(PipelineTest, AcceptedForPython) {
+    auto input = buildInput(
+        "a, b = map(int, input().split())\n"
+        "print(a + b)\n",
+        {
+            makeCase("1 2\n", "3\n"),
+            makeCase("10 20\n", "30\n"),
+        });
+    input.language = "python";
+    input.memory_limit_bytes = 256ull * 1024 * 1024;
+
+    const auto result = runPipeline(input);
+    EXPECT_EQ(result.verdict, Verdict::AC) << "compile: " << result.compile_output;
+    ASSERT_EQ(result.per_case.size(), 2u);
+}
+
+TEST(PipelineTest, PythonSyntaxErrorIsCompileError) {
+    auto input = buildInput("def broken(:\n    pass\n", {makeCase("x\n", "x\n")});
+    input.language = "python";
+    input.memory_limit_bytes = 256ull * 1024 * 1024;
+
+    const auto result = runPipeline(input);
+    EXPECT_EQ(result.verdict, Verdict::CE);
+    EXPECT_FALSE(result.compile_output.empty());
+}
+
 TEST(PipelineTest, WrongAnswerOnSecondCase) {
     auto input = buildInput(
         "#include <cstdio>\n"

@@ -10,6 +10,7 @@
 namespace minioj::judge {
 
 struct PipelineInput {
+    std::string language{"cpp"};
     std::string source_code;
     std::vector<TestCase> testcases;
     std::chrono::milliseconds compile_timeout{3000};

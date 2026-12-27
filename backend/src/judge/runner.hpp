@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace minioj::judge {
 
@@ -16,6 +17,9 @@ enum class RunStatus {
 
 struct RunRequest {
     std::string binary_path;
+    // Arguments passed after argv[0]. Empty for compiled binaries; used to run an
+    // interpreter (e.g. binary_path = /usr/bin/python3, argv = {main.py}).
+    std::vector<std::string> argv;
     std::string stdin_content;
     std::chrono::milliseconds time_limit{500};
     std::uint64_t memory_limit_bytes{256ull * 1024 * 1024};

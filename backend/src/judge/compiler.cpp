@@ -64,11 +64,20 @@ CompileResult compileSource(const CompileRequest& request) {
         if (chdir(request.working_directory.c_str()) != 0) {
             _exit(126);
         }
-        execlp("g++", "g++",
-               "-O2", "-std=c++17",
-               "-o", request.binary_filename.c_str(),
-               request.source_filename.c_str(),
-               static_cast<char*>(nullptr));
+        if (request.language == "python") {
+            // Python is interpreted; the "compile" step only checks syntax. py_compile
+            // writes nothing on success except __pycache__, and reports syntax errors on
+            // stderr, which maps to CE just like a C++ compiler error.
+            execlp("python3", "python3", "-m", "py_compile",
+                   request.source_filename.c_str(),
+                   static_cast<char*>(nullptr));
+        } else {
+            execlp("g++", "g++",
+                   "-O2", "-std=c++17",
+                   "-o", request.binary_filename.c_str(),
+                   request.source_filename.c_str(),
+                   static_cast<char*>(nullptr));
+        }
         _exit(127);
     }
     close(stderr_pipe[1]);

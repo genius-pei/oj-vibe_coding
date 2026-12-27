@@ -45,8 +45,8 @@ SubmissionInput parseSubmissionInput(const std::string& raw_body) {
     out.problem_id = requireId(body, "problem_id");
 
     out.language = requireString(body, "lang");
-    if (out.language != "cpp" && out.language != "c") {
-        throw std::invalid_argument("lang must be \"cpp\" or \"c\"");
+    if (out.language != "cpp" && out.language != "c" && out.language != "python") {
+        throw std::invalid_argument("lang must be \"cpp\", \"c\" or \"python\"");
     }
 
     out.source_code = requireString(body, "code");

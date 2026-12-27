@@ -14,6 +14,7 @@ enum class CompileStatus {
 };
 
 struct CompileRequest {
+    std::string language{"cpp"};
     std::string source_code;
     std::string source_filename = "main.cpp";
     std::string binary_filename = "main.out";

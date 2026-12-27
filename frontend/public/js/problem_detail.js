@@ -25,6 +25,16 @@ int main(void) {
     // TODO: 在此读取输入并输出答案
     return 0;
 }
+`,
+  python: `import sys
+
+
+def main():
+    data = sys.stdin.read().split()
+    # TODO: 在此读取输入并输出答案
+
+if __name__ == "__main__":
+    main()
 `
 };
 
@@ -284,6 +294,9 @@ resetBtn.addEventListener('click', () => {
 langEl.addEventListener('change', () => {
   if (langEl.value !== lastTemplateLang) {
     applyTemplate();
+  }
+  if (editor) {
+    editor.session.setMode(langEl.value === 'python' ? 'ace/mode/python' : 'ace/mode/c_cpp');
   }
 });
 

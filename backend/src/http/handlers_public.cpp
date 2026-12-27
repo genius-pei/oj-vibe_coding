@@ -105,6 +105,7 @@ void getProblemHandler(db::ConnectionPool& pool, const httplib::Request& req, ht
 
 judge::PipelineInput buildPipelineInput(const AdminProblemDetail& problem, const SubmissionInput& submission) {
     judge::PipelineInput input;
+    input.language = submission.language;
     input.source_code = submission.source_code;
     for (const auto& admin_tc : problem.testcases) {
         TestCase tc;

@@ -115,7 +115,18 @@ RunResult runBinary(const RunRequest& request) {
             _exit(125);
         }
 
-        execl(request.binary_path.c_str(), request.binary_path.c_str(), static_cast<char*>(nullptr));
+        if (request.argv.empty()) {
+            execl(request.binary_path.c_str(), request.binary_path.c_str(), static_cast<char*>(nullptr));
+        } else {
+            std::vector<char*> args;
+            args.reserve(request.argv.size() + 2);
+            args.push_back(const_cast<char*>(request.binary_path.c_str()));
+            for (const auto& arg : request.argv) {
+                args.push_back(const_cast<char*>(arg.c_str()));
+            }
+            args.push_back(nullptr);
+            execv(request.binary_path.c_str(), args.data());
+        }
         _exit(127);
     }
 
